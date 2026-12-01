@@ -27,8 +27,8 @@
 }
 @keyframes studio-halo{0%,100%{opacity:var(--halo-low,.3)}50%{opacity:var(--halo-high,.85)}}
 @media(max-width:850px){
-  .studio-monitor-halo{--halo-low:.65;--halo-high:1;opacity:.82;filter:blur(1px) drop-shadow(0 0 2px #ffbd62) drop-shadow(0 0 7px #ff9a32) drop-shadow(0 0 12px #f47620)}
-  .studio-monitor-halo::before{background:#ffcf80}
+  .studio-monitor-halo{--halo-low:.82;--halo-high:1;opacity:.95;filter:blur(.6px) drop-shadow(0 0 2px #ffe0a2) drop-shadow(0 0 5px #ffb346) drop-shadow(0 0 12px #ff861f) drop-shadow(0 0 18px #ee5d18)}
+  .studio-monitor-halo::before{background:#ffe3a7}
 }
 #album.active .hero:has(.studio-entry:is(:hover,:focus-visible)) .studio-monitor-halo{animation:none;opacity:.95}
 #album .studio-exit{position:absolute;z-index:1;inset:0;width:100%;padding:0;border:0;background:transparent;clip-path:polygon(9% 29%,13% 17%,22% 16%,29% 27%,29% 53%,24% 62%,10% 55%)}
@@ -54,6 +54,21 @@
 .studio-track:is(:active,[aria-pressed=true])::before{opacity:1;transform:translateY(3%) scale(.97);filter:brightness(.78)}
 .studio-track:first-child:not(:hover,:focus-visible,:active,[aria-pressed=true])::before{animation:studio-invite 1.9s ease-in-out infinite}
 @keyframes studio-invite{0%,100%{opacity:1;transform:scale(1);filter:brightness(1)}50%{opacity:1;transform:scale(1.055);filter:brightness(1.32)}}
+@media(max-width:850px){
+  .studio-track:first-child:not(:active,[aria-pressed=true]){
+    z-index:1;
+    filter:drop-shadow(0 0 5px #ffc45f) drop-shadow(0 0 12px #f98a22);
+  }
+  .studio-track:first-child:not(:hover,:focus-visible,:active,[aria-pressed=true])::before{
+    opacity:1;
+    filter:brightness(1.38);
+    animation-name:studio-invite-mobile;
+  }
+}
+@keyframes studio-invite-mobile{
+  0%,100%{transform:scale(1);filter:brightness(1.3)}
+  50%{transform:scale(1.055);filter:brightness(1.74)}
+}
 .studio-close{position:absolute;top:8px;right:8px;border:1px solid #62533a;background:#211e16;color:var(--cream);border-radius:50%;width:40px;height:40px;font:24px/1 system-ui}
 .studio-status{margin:0;padding:0 .75rem;font:14px/2 system-ui}
 .studio-status:empty{display:none}
