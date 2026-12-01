@@ -1,0 +1,21 @@
+name: Antmill FTPS connection check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify encrypted FTP access without modifying files
+        env:
+          FTP_HOST: ${{ secrets.ANTMILL_FTP_HOST }}
+          FTP_USER: ${{ secrets.ANTMILL_FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.ANTMILL_FTP_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$FTP_HOST"
+          test -n "$FTP_USER"
+          test -n "$FTP_PASSWORD"
+          curl --fail --silent --show-error --ssl-reqd --connect-timeout 20 --max-time 60 --user "$FTP_USER:$FTP_PASSWORD" "ftp://$FTP_HOST/" --list-only -o /dev/null
+          echo "FTPS authentication and directory listing succeeded"
