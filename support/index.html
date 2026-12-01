@@ -25,7 +25,11 @@
   0%,100%{box-shadow:0 0 16px #f8a94438}
   50%{box-shadow:0 0 30px 3px #f8a94485}
 }
-@keyframes studio-halo{0%,100%{opacity:.3}50%{opacity:.85}}
+@keyframes studio-halo{0%,100%{opacity:var(--halo-low,.3)}50%{opacity:var(--halo-high,.85)}}
+@media(max-width:850px){
+  .studio-monitor-halo{--halo-low:.65;--halo-high:1;opacity:.82;filter:blur(1px) drop-shadow(0 0 2px #ffbd62) drop-shadow(0 0 7px #ff9a32) drop-shadow(0 0 12px #f47620)}
+  .studio-monitor-halo::before{background:#ffcf80}
+}
 #album.active .hero:has(.studio-entry:is(:hover,:focus-visible)) .studio-monitor-halo{animation:none;opacity:.95}
 #album .studio-exit{position:absolute;z-index:1;inset:0;width:100%;padding:0;border:0;background:transparent;clip-path:polygon(9% 29%,13% 17%,22% 16%,29% 27%,29% 53%,24% 62%,10% 55%)}
 .studio-exit span{position:absolute;left:19.5%;top:48%;transform:translate(-50%,-50%);visibility:hidden;pointer-events:none;border-radius:999px;background:#1f170fe6;color:#ffdf9a;padding:.15em .65em;font:clamp(11px,1.5vw,16px)/1.5 system-ui,sans-serif}
