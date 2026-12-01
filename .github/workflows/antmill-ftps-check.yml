@@ -17,5 +17,5 @@ jobs:
           test -n "$FTP_HOST"
           test -n "$FTP_USER"
           test -n "$FTP_PASSWORD"
-          curl --fail --silent --show-error --ssl-reqd --connect-timeout 20 --max-time 60 --user "$FTP_USER:$FTP_PASSWORD" "ftp://$FTP_HOST/" --list-only -o /dev/null
+          curl --resolve "$FTP_HOST:21:31.31.196.164" --fail --silent --show-error --ssl-reqd --connect-timeout 20 --max-time 60 --user "$FTP_USER:$FTP_PASSWORD" "ftp://$FTP_HOST/" --list-only -o /dev/null
           echo "FTPS authentication and directory listing succeeded"
