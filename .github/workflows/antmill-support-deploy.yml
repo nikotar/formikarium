@@ -1,0 +1,21 @@
+name: Antmill support deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload only support index
+        env:
+          FTP_HOST: ${{ secrets.ANTMILL_FTP_HOST }}
+          FTP_USER: ${{ secrets.ANTMILL_FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.ANTMILL_FTP_PASSWORD }}
+        run: |
+          set -eu
+          test -s support/index.html
+          curl --resolve "$FTP_HOST:21:31.31.196.164" --fail --silent --show-error --ssl-reqd --connect-timeout 20 --max-time 180 --user "$FTP_USER:$FTP_PASSWORD" --ftp-create-dirs --upload-file support/index.html "ftp://$FTP_HOST/support/index.html"
+          curl --fail --silent --show-error --location --max-time 60 https://theantmill.ru/support/ -o /tmp/support-live.html
+          cmp support/index.html /tmp/support-live.html
