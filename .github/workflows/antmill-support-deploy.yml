@@ -1,6 +1,11 @@
 name: Antmill support deploy
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'support/index.html'
+      - '.github/workflows/antmill-support-deploy.yml'
 permissions:
   contents: read
 jobs:
