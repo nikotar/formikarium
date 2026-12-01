@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'support/index.html'
+      - 'support/studio-media.php'
       - '.github/workflows/antmill-support-deploy.yml'
 permissions:
   contents: read
@@ -13,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Upload only support index
+      - name: Upload studio media endpoint and support index
         env:
           FTP_HOST: ${{ secrets.ANTMILL_FTP_HOST }}
           FTP_USER: ${{ secrets.ANTMILL_FTP_USER }}
@@ -21,6 +22,9 @@ jobs:
         run: |
           set -eu
           test -s support/index.html
+          curl --resolve "$FTP_HOST:21:31.31.196.164" --fail --silent --show-error --ssl-reqd --connect-timeout 20 --max-time 180 --user "$FTP_USER:$FTP_PASSWORD" --ftp-create-dirs --upload-file support/studio-media.php "ftp://$FTP_HOST/support/studio-media.php"
+          curl --fail --silent --show-error --location --max-time 60 https://theantmill.ru/support/studio-media.php -o /tmp/studio-admin-live.html
+          rg -q '<h1>Загрузка файлов студии</h1>' /tmp/studio-admin-live.html
           curl --resolve "$FTP_HOST:21:31.31.196.164" --fail --silent --show-error --ssl-reqd --connect-timeout 20 --max-time 180 --user "$FTP_USER:$FTP_PASSWORD" --ftp-create-dirs --upload-file support/index.html "ftp://$FTP_HOST/support/index.html"
           curl --fail --silent --show-error --location --max-time 60 https://theantmill.ru/support/ -o /tmp/support-live.html
           cmp support/index.html /tmp/support-live.html
