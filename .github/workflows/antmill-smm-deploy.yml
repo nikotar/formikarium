@@ -1,0 +1,26 @@
+name: Antmill SMM entry deploy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'smm/index.php'
+      - '.github/workflows/antmill-smm-deploy.yml'
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload SMM entry and verify redirect
+        env:
+          FTP_HOST: ${{ secrets.ANTMILL_FTP_HOST }}
+          FTP_USER: ${{ secrets.ANTMILL_FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.ANTMILL_FTP_PASSWORD }}
+        run: |
+          set -eu
+          test -s smm/index.php
+          curl --resolve "$FTP_HOST:21:31.31.196.164" --fail --silent --show-error --ssl-reqd --connect-timeout 20 --max-time 180 --user "$FTP_USER:$FTP_PASSWORD" --ftp-create-dirs --upload-file smm/index.php "ftp://$FTP_HOST/smm/index.php"
+          redirect=$(curl --fail --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code} %{redirect_url}' https://theantmill.ru/smm/)
+          test "$redirect" = '302 https://root-sea-calendar.honeyotter32768.chatgpt.site/'
