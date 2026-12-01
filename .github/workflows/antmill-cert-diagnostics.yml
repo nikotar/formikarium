@@ -1,0 +1,15 @@
+name: Antmill FTPS certificate diagnostics
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect server certificate without credentials
+        env:
+          FTP_HOST: ${{ secrets.ANTMILL_FTP_HOST }}
+        run: |
+          set -eu
+          timeout 30 openssl s_client -starttls ftp -connect "$FTP_HOST:21" -showcerts </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -ext subjectAltName
