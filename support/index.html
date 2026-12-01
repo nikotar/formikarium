@@ -37,7 +37,11 @@
 .studio-monitor{border:0;padding:0;width:min(100vw,177.7dvh);max-width:100%;max-height:100%;background:#100e0b;overflow:clip;color:var(--cream)}
 .studio-monitor::backdrop{background:#100e0bf2}
 .studio-scene{position:relative;overflow:clip;aspect-ratio:1672/941}
-.studio-camera{position:absolute;inset:0;transform-origin:0 0}
+.studio-camera{position:absolute;inset:0;transform-origin:0 0;--studio-start:translate(0%,0%) scale(1);--studio-end:translate(-110.3%,-53.7%) scale(2.43)}
+@media(max-width:850px) and (orientation:portrait){
+  .studio-scene{aspect-ratio:1.53}
+  .studio-camera{bottom:auto;aspect-ratio:1672/941;--studio-start:translate(0%,8%) scale(1);--studio-end:translate(-174.5%,-66%) scale(3.23)}
+}
 .studio-camera img,.studio-tracks{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 0}
 .studio-art,.studio-tracks{transform:var(--perspective,none)}
 .studio-art{opacity:0;clip-path:polygon(28.827751% 12.646121%,91.387560% 6.907545%,87.799043% 72.794899%,25.179426% 69.075452%)}
@@ -139,7 +143,6 @@
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}function toggleEngineer(){const el=document.querySelector('.hotspot.actor');el.classList.toggle('pinned')}function info(title,text){document.querySelector('#ntitle').textContent=title;document.querySelector('#ntext').textContent=text;document.querySelector('#notice').classList.add('open')}document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('#notice').classList.remove('open')});
 {
   const dialog = document.querySelector('#monitor');
-  const scene = dialog.querySelector('.studio-scene');
   const camera = dialog.querySelector('.studio-camera');
   const wide = dialog.querySelector('.studio-wide');
   const art = dialog.querySelector('.studio-art');
@@ -148,7 +151,6 @@ function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove
   const entry = document.querySelector('.studio-entry');
   const studioFrame = document.querySelector('#album .hero>img').src;
   const audio = new Audio();
-  const zoomed = 'translate(-110.3%, -53.7%) scale(2.43)';
   const zoomDuration = 1380;
   let activeTrack;
   let animations = [];
@@ -219,7 +221,7 @@ function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove
       .307471641, ${-.030937913 * y / x}, 0, ${-.0000615932991 / x},
       ${-.0174054993 * x / y}, .358667111, 0, ${-.0000127403199 / y},
       0, 0, 1, 0, ${783.914018 * x}, ${235.743181 * y}, 0, 1)`);
-  }).observe(scene);
+  }).observe(camera);
 
   function cancelAnimations() {
     animations.forEach(animation => animation.cancel());
@@ -229,7 +231,7 @@ function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove
   entry.addEventListener('click', async () => {
     const current = ++opening;
     wide.src = studioFrame;
-    camera.style.transform = '';
+    camera.style.transform = 'var(--studio-start)';
     art.hidden = tracks.hidden = true;
     art.style.opacity = '0';
     status.textContent = '';
@@ -239,14 +241,14 @@ function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove
     const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (motion) {
       const zoom = camera.animate([
-        { transform: 'translate(0%, 0%) scale(1)' },
-        { transform: zoomed }
+        { transform: 'var(--studio-start)' },
+        { transform: 'var(--studio-end)' }
       ], { duration: zoomDuration, easing:'cubic-bezier(.333333, 0, .666667, .333333)', fill:'forwards' });
       animations = [zoom];
       if (!await zoom.finished.then(() => true, () => false)) return;
     }
     if (!dialog.open || current !== opening) return;
-    camera.style.transform = zoomed;
+    camera.style.transform = 'var(--studio-end)';
     cancelAnimations();
     const available = await hasArt;
     if (!dialog.open || current !== opening) return;
