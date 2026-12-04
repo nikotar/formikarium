@@ -1,0 +1,29 @@
+name: Antmill homepage deploy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'homepage/index.html'
+      - '.github/workflows/antmill-homepage-deploy.yml'
+permissions:
+  contents: read
+concurrency:
+  group: antmill-homepage
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload homepage and verify the live response
+        env:
+          FTP_HOST: ${{ secrets.ANTMILL_FTP_HOST }}
+          FTP_USER: ${{ secrets.ANTMILL_FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.ANTMILL_FTP_PASSWORD }}
+        run: |
+          set -eu
+          test -s homepage/index.html
+          curl --resolve "$FTP_HOST:21:31.31.196.164" --fail --silent --show-error --ssl-reqd --connect-timeout 20 --max-time 180 --user "$FTP_USER:$FTP_PASSWORD" --upload-file homepage/index.html "ftp://$FTP_HOST/index.html"
+          curl --fail --silent --show-error --location --max-time 60 "https://theantmill.ru/?release=$GITHUB_SHA" -o /tmp/antmill-homepage-live.html
+          cmp homepage/index.html /tmp/antmill-homepage-live.html
