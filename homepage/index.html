@@ -92,6 +92,13 @@
     @media (prefers-reduced-motion: reduce) {
       .portal-art, .vortex { animation: none; }
     }
+    @media (max-width: 759px), (max-height: 499px) {
+      .ring {
+        width: min(470px, 102vw, 48svh);
+        aspect-ratio: 1 / 1.25;
+      }
+      .vortex { top: -17.9%; }
+    }
     @media (min-width: 760px) and (min-height: 500px) {
       main { gap: 8px; padding-block: 12px; }
       h1 { width: min(840px, 100%, 74svh); }
