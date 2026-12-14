@@ -152,7 +152,7 @@
   <div class="details">
     <article class="box" aria-label="Сбор на оборудование">
       <div class="amount">Собрано 1 000 ₽</div>
-      <div class="gear-scale" role="img" aria-label="Шкала сбора на оборудование"></div>
+      <div class="gear-scale" role="img" aria-label="Шкала сбора на оборудование"><span aria-hidden="true" style="display:block;width:2%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#bd7928,#f2c56b)"></span></div>
       <a class="donate" href="https://pay.cloudtips.ru/p/c1e397bf">Поддержать репбазу</a>
     </article>
   </div>
@@ -163,7 +163,7 @@
       <span class="eyebrow">Развитие группы</span>
       <h2 class="growth-message">Чтобы ребята могли поменьше работать и побольше репетировать</h2>
       <div class="amount">Собрано 1 000 ₽</div>
-      <div class="gear-scale" role="img" aria-label="Шкала сбора на развитие группы"></div>
+      <div class="gear-scale" role="img" aria-label="Шкала сбора на развитие группы"><span aria-hidden="true" style="display:block;width:2%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#bd7928,#f2c56b)"></span></div>
       <a class="donate" href="https://pay.cloudtips.ru/p/976f0678">Поддержать группу</a>
     </article>
   </div>
@@ -183,7 +183,23 @@
 </dialog>
 <div class="overlay" id="notice" onclick="if(event.target===this)this.classList.remove('open')"><div class="modal"><div class="modalhead"><h2 id="ntitle"></h2><button aria-label="Закрыть" onclick="document.querySelector('#notice').classList.remove('open')">×</button></div><p id="ntext"></p></div></div>
 <script>
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}function toggleEngineer(){const el=document.querySelector('.hotspot.actor');el.classList.toggle('pinned')}function info(title,text){document.querySelector('#ntitle').textContent=title;document.querySelector('#ntext').textContent=text;document.querySelector('#notice').classList.add('open')}document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('#notice').classList.remove('open')});
+function showSupportPage(id){
+  document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function go(id){
+  const current=history.state?.supportPage||'home';
+  if(id===current)return;
+  if(id==='home'){
+    history.back();
+    return;
+  }
+  history[current==='home'?'pushState':'replaceState']({supportPage:id},'');
+  showSupportPage(id);
+}
+window.addEventListener('popstate',event=>showSupportPage(event.state?.supportPage||'home'));
+if(history.state?.supportPage)showSupportPage(history.state.supportPage);
+function toggleEngineer(){const el=document.querySelector('.hotspot.actor');el.classList.toggle('pinned')}function info(title,text){document.querySelector('#ntitle').textContent=title;document.querySelector('#ntext').textContent=text;document.querySelector('#notice').classList.add('open')}document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('#notice').classList.remove('open')});
 {
   const dialog = document.querySelector('#monitor');
   const camera = dialog.querySelector('.studio-camera');
