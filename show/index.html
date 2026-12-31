@@ -1045,9 +1045,18 @@ addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(c
 const turn=(dx,dy,s)=>{if(D||paused)return;if(P.pit)P.pit.off=max(-2.6,min(2.6,P.pit.off-dx*s));else P.yaw-=dx*s;P.pitch=max(-1.35,min(1.35,P.pitch-dy*s))};
 document.addEventListener('mousemove',e=>{if(locked)turn(max(-120,min(120,e.movementX)),max(-120,min(120,e.movementY)),.0022)});
 const pts={};let stick=[0,0];
+// Sum all right-thumb events between frames. A turn past half a revolution
+// in a single frame looks like a turn in the opposite direction.
+let lookDX=0,lookDY=0;
+function applyTouchLook(){
+  if(!lookDX&&!lookDY)return;
+  const scale=2.45/min(innerWidth,innerHeight),limit=PI*.8;
+  turn(max(-limit,min(limit,lookDX*scale)),lookDY*scale,1);
+  lookDX=lookDY=0;
+}
 const pad=$('stick');
 function restPad(){stick=[0,0];pad.classList.remove('run');pad.style.left=pad.style.top=pad.firstChild.style.transform='';pad.hidden=!touch||paused||!!D}
-function resetInput(){for(const id in pts)delete pts[id];for(const k in keys)keys[k]=0;restPad()}
+function resetInput(){lookDX=lookDY=0;for(const id in pts)delete pts[id];for(const k in keys)keys[k]=0;restPad()}
 $('hold').onclick=pause;
 $('sound').onclick=()=>wakeSong({code:'KeyM'});
 $('talk').onclick=e=>{if(touch&&D&&!paused&&!e.target.closest('button'))next()};
@@ -1063,16 +1072,35 @@ function hud(){
  if($('act').textContent!==label)$('act').textContent=label;
  $('act').classList.toggle('ready',!!aim);
 }
-cv.addEventListener('pointerdown',e=>{if(paused)return;if(locked){act();return}if(!touch&&!noLock)lock();const st=touch&&e.clientX<innerWidth*.48&&!D;if(st&&Object.values(pts).some(p=>p.st))return;pts[e.pointerId]={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),st};try{cv.setPointerCapture(e.pointerId)}catch(_){}if(st){const b=pad.getBoundingClientRect(),p=pts[e.pointerId];if(hypot(p.x-b.left-55,p.y-b.top-55)<55){p.x0=b.left+55;p.y0=b.top+55;movePad(p,e);return}const s=$('stick');s.hidden=false;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.firstChild.style.transform=''}});
+cv.addEventListener('pointerdown',e=>{if(paused)return;if(locked){act();return}if(!touch&&!noLock)lock();const st=touch&&e.clientX<innerWidth*.48&&!D;
+  // Each thumb keeps its role until release, even across the screen midpoint.
+  if(touch&&Object.values(pts).some(p=>p.st===st))return;
+  pts[e.pointerId]={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),st};try{cv.setPointerCapture(e.pointerId)}catch(_){}if(st){const b=pad.getBoundingClientRect(),p=pts[e.pointerId];if(hypot(p.x-b.left-55,p.y-b.top-55)<55){p.x0=b.left+55;p.y0=b.top+55;movePad(p,e);return}const s=$('stick');s.hidden=false;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.firstChild.style.transform=''}});
 function movePad(p,e){let dx=(e.clientX-p.x0)/48,dy=(e.clientY-p.y0)/48;const l=hypot(dx,dy),k=max(0,min(1,(l-.11)/.89))/max(.001,l);stick=[dx*k,dy*k];pad.classList.toggle('run',l>=.98&&!P.pit);pad.firstChild.style.transform='translate('+dx*k*34+'px,'+dy*k*34+'px)'}
-cv.addEventListener('pointermove',e=>{const p=pts[e.pointerId];if(!p||locked)return;if(p.st)movePad(p,e);else turn(e.clientX-p.x,e.clientY-p.y,touch?2.45/min(innerWidth,innerHeight):.0052);p.x=e.clientX;p.y=e.clientY});
-const up=e=>{const p=pts[e.pointerId];if(!p)return;delete pts[e.pointerId];if(p.st){restPad();return}if(e.type==='pointerup'&&!locked&&hypot(p.x-p.x0,p.y-p.y0)<8&&performance.now()-p.t<300&&(touch||noLock||D))act()};
+cv.addEventListener('pointermove',e=>{
+  const p=pts[e.pointerId];if(!p||locked)return;
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(p.st)movePad(p,e);
+  else if(touch){
+    lookDX+=dx;lookDY+=dy;
+    if(hypot(e.clientX-p.x0,e.clientY-p.y0)>=8)p.dragged=true;
+  }else turn(dx,dy,.0052);
+  p.x=e.clientX;p.y=e.clientY
+});
+const up=e=>{
+  const p=pts[e.pointerId];if(!p)return;
+  delete pts[e.pointerId];
+  if(p.st){restPad();return}
+  if(e.type!=='pointerup'){lookDX=lookDY=0;return}
+  if(!locked&&!p.dragged&&hypot(p.x-p.x0,p.y-p.y0)<8&&performance.now()-p.t<300&&(touch||noLock||D))act()
+};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',up);
 
 // ===== ЦИКЛ =====
 let last=0,T=0,en=.6,fl=0,cz=0;
 const wrap=a=>Math.atan2(sin(a),cos(a));
 function step(dt){
+  if(touch)applyTouchLook();
   T+=dt;
   let beat=T*CONFIG.bpm/60;if(mus)beat=max(0,(ac.currentTime-songStart)%mus.buffer.duration-CONFIG.firstBeat)*CONFIG.bpm/60;
   if(an){an.getByteFrequencyData(bins8);if(mus&&!audio.verified&&mg.gain.value>.02&&bins8.some(x=>x>20)){audio.verified=true;console.info("Музыка воспроизводится",mus.buffer.duration,ac.state,mg.gain.value);}let s=0;for(let i=0;i<60;i++)s+=bins8[i];en+=(min(1.15,s/60/165)-en)*min(1,dt*6)}
