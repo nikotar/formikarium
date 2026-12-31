@@ -1,0 +1,41 @@
+name: Antmill show deploy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'show/index.html'
+      - '.github/workflows/antmill-show-deploy.yml'
+permissions:
+  contents: read
+concurrency:
+  group: antmill-show
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish only the game over FTPS
+        env:
+          FTP_HOST: ${{ secrets.ANTMILL_FTP_HOST }}
+          FTP_USER: ${{ secrets.ANTMILL_FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.ANTMILL_FTP_PASSWORD }}
+        run: |
+          set -eu
+          test -s show/index.html
+          # Rename in the show directory after the upload completes.
+          staged="index-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --resolve "$FTP_HOST:21:31.31.196.164" --fail --silent --show-error \
+            --ssl-reqd --connect-timeout 20 --max-time 180 --user "$FTP_USER:$FTP_PASSWORD" \
+            --ftp-create-dirs --upload-file show/index.html "ftp://$FTP_HOST/show/$staged" \
+            --quote "-RNFR $staged" --quote "-RNTO index.html"
+      - name: Verify the published game byte for byte
+        run: |
+          set -eu
+          curl --fail --silent --show-error --max-time 60 --retry 2 \
+            "https://theantmill.ru/show/?release=$GITHUB_SHA" -o "$RUNNER_TEMP/show-live.html"
+          cmp show/index.html "$RUNNER_TEMP/show-live.html"
