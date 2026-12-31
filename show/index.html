@@ -472,6 +472,7 @@ for(let j=0;j<4;j++){
  G.boot.push(bx(.074,.01,.014,0,-SH+.07+j*.03,.076,.98));
  G.runner.push(bx(.079,.012,.013,0,-SH+.025,.07+j*.025,.14))
 }
+const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches;
 const N=150,inst={};
 // Keep club highlights red before the 8-bit render target clips them.
 for(const material of [cloth,chitin]){
@@ -489,7 +490,14 @@ for(const material of [cloth,chitin]){
   ].join('\n'));
  };
 }
-for(const k of[...Object.keys(G),'head']){const n=/thigh|shin|upper|fore|cargo|sleeve|longArm|jersey|cuff|boot|runner/.test(k)?N*2:N,i=new THREE.InstancedMesh(k=='head'?headGeo():merge(G[k],1),k=='cig'?bare:/head|bottle|hair|feel/.test(k)?chitin:cloth,n);i.frustumCulled=false;i.castShadow=k!='cig';i.receiveShadow=k!='cig';i.count=0;i.setColorAt(0,new THREE.Color(1,1,1));inst[k]=i;scene.add(i)}
+for(const k of[...Object.keys(G),'head']){const n=/thigh|shin|upper|fore|cargo|sleeve|longArm|jersey|cuff|boot|runner/.test(k)?N*2:N,i=new THREE.InstancedMesh(k=='head'?headGeo():merge(G[k],1),k=='cig'?bare:/head|bottle|hair|feel/.test(k)?chitin:cloth,n);i.frustumCulled=false;i.castShadow=k!='cig';i.receiveShadow=k!='cig';
+  // Three r128 sizes instanceColor from count on the first setColorAt.
+  // Reserve the entire mobile batch before resetting the visible count.
+  if(touch)i.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);
+  i.count=0;
+  if(!touch)i.setColorAt(0,new THREE.Color(1,1,1));
+  inst[k]=i;scene.add(i)
+}
 
 const npcs=[];
 // act: что делает; fem: девушка; it: предмет в правой руке
@@ -832,7 +840,6 @@ void main(){
  a=floor(a*lv+.5+d*dither)/lv;
  gl_FragColor=vec4(clamp(a,0.,1.)*fade,1.);}`});
 const ps=new THREE.Scene(),pc=new THREE.Camera();ps.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));ps.children[0].frustumCulled=false;
-const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches;
 document.body.classList.toggle('mobile',touch);
 function size(){const a=innerWidth/max(1,innerHeight),h=touch?Math.floor(Math.min(760,Math.sqrt(295000/a))):a<1?CONFIG.height*1.25|0:CONFIG.height,w=max(2,h*a|0);ren.setPixelRatio(1);ren.setSize(w,h,false);rt.setSize(w,h);post.uniforms.r.value.set(w,h);cam.aspect=a;cam.fov=a<1?84:70;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
